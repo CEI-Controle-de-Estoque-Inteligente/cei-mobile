@@ -3,12 +3,16 @@
 > Aplicativo móvel do Projeto Integrador **"CEI - Controle de Estoque Inteligente"**.
 > Centro Universitário SENAI/SC — Campus Jaraguá do Sul · CST em Análise e Desenvolvimento de Sistemas · UC Desenvolvimento de Sistemas Móveis.
 
+**Versão web:** https://cei-controle-de-estoque-inteligente.github.io/cei-mobile/
+**APK Android:** [Releases → v1.0](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/releases/tag/v1.0)
+
 ## Descrição e escopo
 
 O CEI é uma plataforma de gestão de estoque para **micro e pequenas empresas** que ainda controlam produtos em cadernos ou planilhas. O app leva para o celular os fluxos do dia a dia do balcão e do depósito:
 
 - **Dashboard** com faturamento do dia (e variação em relação a ontem), itens em estoque, itens críticos, alertas de validade e **recomendações automáticas** (repor, aplicar desconto, aumentar pedido);
 - **Estoque** com busca em tempo real, filtros, barra visual de nível (verde/amarelo/vermelho), badges OK / Atenção / Baixo / Crítico, **alertas de validade (30, 15 e 5 dias)** e **sugestão automática de desconto** para itens com menos de 7 dias;
+- **Tabela de descontos e promoções**: o gerente define quanto sugerir de desconto em cada faixa de dias até o vencimento e aplica a promoção no produto; as vendas passam a usar o preço promocional;
 - **Entradas, saídas e ajustes** de estoque com histórico completo por produto;
 - **Leitura de código de barras** pela câmera, com preenchimento automático via **Open Food Facts**;
 - **Minhas Vendas**: registro de vendas, histórico pessoal, **ticket médio** e filtro por período;
@@ -100,7 +104,7 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 
 ## Segurança e Controle de Acesso
 
-- **Autenticação:** Supabase Auth (cadastro, login, recuperação de senha por código, troca de senha, logout).
+- **Autenticação:** Supabase Auth (cadastro, login, recuperação de senha por link no e-mail, troca de senha, logout).
 - **Sessão:** tokens guardados no **flutter_secure_storage** (Keystore/Keychain), não no SharedPreferences.
 - **Multiempresa:** toda tabela tem `empresa_id` e o **RLS** só libera linhas da empresa do usuário (`minha_empresa()`).
 - **Cargos:** políticas e RPCs checam `meu_cargo()`. Exemplos: só gerente/estoquista inserem produtos; só gerente arquiva produtos e edita a equipe; vendedor e caixa veem **apenas as próprias vendas**.
@@ -114,7 +118,7 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 | 1 | Splash | Todos |
 | 2 | Login | Todos |
 | 3 | Cadastro (criar empresa ou entrar com código) | Todos |
-| 4 | Recuperação de senha (código por e-mail) | Todos |
+| 4 | Recuperação de senha (link por e-mail) | Todos |
 | 5 | Dashboard | Todos |
 | 6 | Estoque (busca, filtros, paginação) | Todos |
 | 7 | Detalhe do produto + histórico | Todos |
@@ -132,6 +136,8 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 | 19 | Configurações | Todos |
 | 20 | Operações pendentes (offline) | Todos |
 | 21 | Acesso negado | Todos |
+| 22 | Criar nova senha (aberta pelo link do e-mail) | Todos |
+| 23 | Tabela de descontos | Gerente |
 
 ## Matriz de Requisitos
 
@@ -144,10 +150,10 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 | C1.5 | Acessibilidade | ✅ | `Semantics`, `tooltip` em ícones, alvos ≥ 48 dp, teste com fonte 1.3x |
 | C1.6 | Feedback consistente | ✅ | `AppFeedback`, `state_views.dart`, `ErrorMapper` |
 | C1.7 | Experiência refinada | 🟡 | Hero, AnimatedSwitcher, pull-to-refresh |
-| C2.1 | ≥ 10 telas | ✅ (21) | Mapa de telas |
+| C2.1 | ≥ 10 telas | ✅ (23) | Mapa de telas |
 | C2.2 | Rotas centralizadas + retorno de resultado | ✅ | `core/router/`, `context.push<Produto>()` |
 | C2.3 | Parâmetros tipados | ✅ | `extra: Produto` / `extra: Perfil` |
-| C2.4 | Autenticação completa | ✅ | `data/repositories/auth_repository.dart`, `features/auth/` |
+| C2.4 | Autenticação completa (cadastro, login, recuperação por link, sessão, logout) | ✅ | `data/repositories/auth_repository.dart`, `features/auth/` |
 | C2.5 | Rotas protegidas + perfil (UI e backend) | ✅ | `app_router.dart` (`_redirect`), `supabase/schema.sql` |
 | C2.6 | Ciclo de vida (`dispose`, `mounted`) | ✅ | todas as telas com controllers |
 | C2.7 | PopScope nos formulários | ✅ | `shared/widgets/unsaved_changes_guard.dart` |
@@ -190,7 +196,9 @@ dart run scripts/configurar_nativo.dart     # permissões Android/iOS
 ```
 
 1. No Supabase, abra **SQL Editor**, cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
-2. Em **Authentication > Email Templates > Reset Password**, inclua `{{ .Token }}` no corpo do e-mail (o app usa o código de 6 dígitos).
+2. Rode também `supabase/migrations/002_descontos_promocoes.sql` (projetos criados antes de 17/11; o `schema.sql` já inclui).
+   Em **Authentication > Sign In / Providers > Email**, deixe o provedor ligado e a senha mínima em 8.
+   Em **Authentication > URL Configuration**: *Site URL* `https://cei-controle-de-estoque-inteligente.github.io/cei-mobile/` e *Redirect URLs* `https://cei-controle-de-estoque-inteligente.github.io/cei-mobile/**`, `http://localhost:*/**` e `br.senai.cei://login-callback` (usados pelo link de recuperação de senha).
 3. Copie `.env.example` para `.env` e preencha `SUPABASE_URL` e `SUPABASE_KEY` (Project Settings > API).
 4. Rode:
 
@@ -207,7 +215,7 @@ flutter analyze
 flutter test
 ```
 
-APK:
+APK: gerado pelo GitHub Actions (workflow **Gerar APK**) e anexado à Release na tag `v1.0`. Para gerar localmente (exige o Modo de desenvolvedor no Windows):
 
 ```bash
 flutter build apk --release --dart-define-from-file=.env
@@ -236,5 +244,6 @@ _Link na entrega final._
 ## Links
 
 - Quadro Ágil: https://github.com/orgs/CEI-Controle-de-Estoque-Inteligente/projects/1
-- APK: Releases (tag `v1.0`)
+- Versão web: https://cei-controle-de-estoque-inteligente.github.io/cei-mobile/
+- APK: [Release v1.0](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/releases/tag/v1.0)
 - [PROMPT_LOG.md](PROMPT_LOG.md)

@@ -7,7 +7,8 @@ Todo código gerado é revisado por um integrante antes do commit.
 
 | Ferramenta | Versão/Modelo | Finalidade |
 |---|---|---|
-| Claude | Claude Opus 5.5 | Estrutura do projeto, schema Supabase, telas e ViewModels, testes, README |
+| Claude | Claude Opus 5.5 | Estrutura do projeto, schema Supabase, telas e ViewModels, testes, CI, README |
+| Claude Code + skill `interface-design` | — | Teste de redesenho visual (rejeitado pela equipe, ver #03) |
 
 ## Registro de Prompts
 
@@ -34,6 +35,38 @@ Todo código gerado é revisado por um integrante antes do commit.
   - O schema SQL foi validado num PostgreSQL local antes do uso: cadastro com código inválido, vendedor tentando inserir produto, estoquista tentando vender, venda acima do estoque, envio duplicado da mesma venda e isolamento entre duas empresas.
   - A primeira versão controlava permissões só na interface; o enunciado exige backend. Foram criadas políticas RLS, funções `minha_empresa()`/`meu_cargo()` e trigger que impede alterar a quantidade fora das RPCs.
   - O documento do PI diz que o sistema não funciona offline, mas a UC exige (C4.4). Decisão: offline parcial (consulta + fila), com o servidor como fonte da verdade — registrado no README.
+
+### #03 — 17/11/2026 — João Vitor da Silva — Claude Code (skill interface-design)
+
+- **Objetivo:** testar um redesenho visual completo (tokens novos, fontes IBM Plex, régua de estoque, dashboard com número em destaque).
+- **Prompt:** uso da skill `/interface-design` no Claude Code, em duas etapas (design system e telas).
+- **Resultado:** **Rejeitado.** As alterações foram revisadas no app rodando e descartadas (`git stash`), sem commit na `main`.
+- **Observações críticas:**
+  - A régua de estoque com traço escuro do mínimo ficou visualmente confusa para o público-alvo (comerciantes com pouca experiência digital).
+  - O dashboard com cards lado a lado em telas largas piorou a leitura em relação aos cards empilhados.
+  - Um problema real apareceu nesse teste e foi aproveitado: o logo estourava 10 px durante a animação Hero (Refatoração 8).
+  - Lição: um redesenho grande deve ser validado em telas reais antes de aprovar a etapa seguinte.
+
+### #04 — 17/11/2026 — João Vitor da Silva — Claude
+
+- **Objetivo:** permitir que o gerente defina os descontos sugeridos e aplique promoções que valham nas vendas (RN002 do módulo Estoque).
+- **Prompt:** "Tem a opção do gerente colocar quanto ele quer dar de desconto? [...] A 1 e a 2 seriam uma boa: a 1 eles decidem o quanto dar de desconto, e a 2 para completar."
+- **Resultado:** Aceito.
+- **Arquivos afetados:** `supabase/migrations/002_descontos_promocoes.sql`, `lib/data/models/tabela_descontos.dart`, `lib/features/estoque/views/promocao_card.dart`, `lib/features/settings/views/descontos_view.dart`.
+- **Observações críticas:**
+  - A primeira ideia guardava a promoção como um campo comum do produto; isso deixaria o estoquista alterar preço promocional por `UPDATE` direto. Corrigido com RPC exclusiva do gerente e trigger que bloqueia a alteração fora dela.
+  - Ao editar o preço de um produto em promoção, o preço promocional ficava desatualizado: o trigger passou a recalcular.
+  - Regras testadas num PostgreSQL local (estoquista e outra empresa bloqueados, venda com e sem promoção).
+  - Commit: [4ba96bd](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/4ba96bd).
+
+### #05 — 30/11/2026 — João Vitor da Silva — Claude
+
+- **Objetivo:** fechar os entregáveis finais: recuperação de senha real, APK em Releases, README e PROMPT_LOG.
+- **Prompt:** "Preciso finalizar meu projeto, pois preciso entregar ainda hoje." (com o enunciado anexado)
+- **Resultado:** Aceito com ajustes (Refatoração 9).
+- **Observações críticas:**
+  - O APK é gerado no GitHub Actions porque o notebook da equipe não permite o Modo de desenvolvedor do Windows.
+  - Commit: [86f3c18](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/86f3c18).
 
 ## Refatorações Manuais Críticas
 
@@ -68,8 +101,8 @@ void dispose() {
 ```
 
 - **Justificativa técnica:** a documentação de `ChangeNotifier` determina que o objeto não deve ser usado após `dispose()`. A flag garante que a notificação só ocorre enquanto há ouvintes válidos.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [58c2a83](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/58c2a83)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ### Refatoração 2 — overflow do seletor de tema em telas pequenas
 
@@ -99,8 +132,8 @@ return LayoutBuilder(
 ```
 
 - **Justificativa técnica:** `LayoutBuilder` adapta o componente ao espaço real; em modo compacto o rótulo continua acessível via `tooltip`/semântica. Coberto pelo teste `login não estoura em tela pequena (360x640)`.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [58c2a83](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/58c2a83)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ### Refatoração 3 — botões com largura infinita quebravam diálogos
 
@@ -126,8 +159,8 @@ child: expand ? SizedBox(width: double.infinity, child: button) : button,
 ```
 
 - **Justificativa técnica:** o tema garante o alvo de toque de 48 dp (acessibilidade) sem impor largura; a largura total passa a ser uma opção explícita do componente.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [44361a7](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/44361a7)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ### Refatoração 4 — cards do dashboard estouravam com fonte ampliada
 
@@ -152,8 +185,8 @@ gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
 ```
 
 - **Justificativa técnica:** a altura acompanha o `TextScaler` do sistema, respeitando a preferência de acessibilidade do usuário.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [44361a7](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/44361a7)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ### Refatoração 5 — respostas antigas sobrescrevendo a busca
 
@@ -178,8 +211,8 @@ if (req != _requisicao) return; // resposta antiga: descarta
 ```
 
 - **Justificativa técnica:** cada recarga recebe um número; só a mais recente pode alterar o estado. Somado ao `Debouncer`, evita consultas desnecessárias e resultados trocados.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [44361a7](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/44361a7)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ### Refatoração 6 — venda duplicada ao reenviar a fila offline
 
@@ -199,8 +232,8 @@ final vendaId = IdGenerator.uuidV4(); // gerado no app, reutilizado no reenvio
 ```
 
 - **Justificativa técnica:** operação **idempotente**: o mesmo ID pode ser enviado várias vezes com o mesmo resultado. Testado no PostgreSQL local chamando a RPC duas vezes com o mesmo ID.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [44361a7](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/44361a7)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ### Refatoração 7 — APIs descontinuadas / quebras de versão
 
@@ -210,8 +243,52 @@ final vendaId = IdGenerator.uuidV4(); // gerado no app, reutilizado no reenvio
   - `DropdownButtonFormField(value: ...)` está descontinuado → `initialValue`.
   - `switch` exaustivo em `DioExceptionType` quebraria quando o Dio adicionou `transformTimeout` (5.11) → uso de `default` para os casos genéricos.
 - **Justificativa técnica:** o enunciado (Seção 13) penaliza APIs descontinuadas; as versões foram conferidas no código-fonte de cada pacote.
-- **Commit:** _link_
-- **Responsável:** _integrante_
+- **Commit:** [44361a7](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/44361a7)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
+
+### Refatoração 8 — logo estourando na animação entre splash e login
+
+- **Categoria:** Responsividade (C1.4)
+- **Código gerado (antes):** `CeiLogo` era uma `Column` com tamanho fixo dentro de um `Hero`.
+- **Problema identificado:** durante o voo do `Hero`, a altura disponível cai para ~158 px e a coluna estourava 10 px ("RenderFlex overflowed"), mostrando a faixa amarela e preta por uma fração de segundo.
+- **Código refatorado (depois):**
+
+```dart
+child: FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Column(mainAxisSize: MainAxisSize.min, children: [...]),
+),
+```
+
+- **Justificativa técnica:** com pouco espaço o logo reduz em escala; com espaço sobrando mantém o tamanho natural. Coberto por `test/widgets/cei_logo_test.dart` (alturas de 158, 120 e 80 px).
+- **Commit:** [468116c](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/468116c)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
+
+### Refatoração 9 — recuperação de senha por código não funcionava no Supabase gratuito
+
+- **Categoria:** Bug / Integração com backend (C2.4)
+- **Código gerado (antes):**
+
+```dart
+await _auth.resetPasswordForEmail(email);            // e-mail com link
+await _auth.verifyOTP(email: email, token: codigo, type: OtpType.recovery); // app pedia um código
+```
+
+- **Problema identificado:** o app pedia um código de 6 dígitos, mas no plano gratuito o Supabase não permite editar o modelo do e-mail (exige SMTP próprio) e o e-mail padrão só traz um **link**. A tela de recuperação era, na prática, de fachada.
+- **Código refatorado (depois):**
+
+```dart
+await _auth.resetPasswordForEmail(email,
+    redirectTo: kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : Env.deepLinkAuth);
+
+// SessionViewModel: o link dispara o evento passwordRecovery
+_auth.onAuthStateChange.where((s) => s.event == AuthChangeEvent.passwordRecovery)
+// e o roteador mantém o usuário em /nova-senha até ele definir a senha
+```
+
+- **Justificativa técnica:** usa o fluxo oficial do Supabase (PKCE). Na web o link volta ao próprio site; no Android abre o app pelo deep link `br.senai.cei://login-callback`. Conferido no código-fonte do `gotrue` que os eventos ficam num `ReplaySubject`, então o evento não se perde se chegar antes de o app começar a escutar.
+- **Commit:** [86f3c18](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/86f3c18)
+- **Responsável:** João Vitor da Silva (revisão e decisão)
 
 ## Lições aprendidas
 
@@ -219,3 +296,5 @@ final vendaId = IdGenerator.uuidV4(); // gerado no app, reutilizado no reenvio
 - Controle de acesso só na interface não é segurança. Toda regra de permissão foi duplicada no banco (RLS + RPCs).
 - Testar o SQL num banco real antes de subir evitou erros que só apareceriam na demonstração.
 - Conferir a versão atual de cada pacote evita usar APIs descontinuadas que a IA aprendeu em versões antigas.
+- Nem toda sugestão de IA deve ser aceita: o redesenho com a skill `interface-design` foi testado, avaliado na tela e descartado por piorar a leitura.
+- Limitações do plano gratuito do backend (modelos de e-mail) mudam o desenho da funcionalidade; vale testar o fluxo real cedo.
