@@ -2,9 +2,11 @@ name: Gerar APK
 
 # - Manual (Actions > Gerar APK > Run workflow): gera o APK como artefato para teste.
 # - Tag v* (ex.: v1.0): gera o APK e cria a Release do GitHub com ele anexado.
+# - Pull requests: confere que o APK continua compilando.
 # Requer os secrets SUPABASE_URL e SUPABASE_KEY.
 on:
   workflow_dispatch:
+  pull_request:
   push:
     tags: ['v*']
 
