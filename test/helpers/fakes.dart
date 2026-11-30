@@ -102,5 +102,8 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> atualizarNome(String nome) async {}
 
-  Future<void> close() => _controller.close();
+  Future<void> close() async {
+    await _controller.close();
+    await recuperacao.close();
+  }
 }
