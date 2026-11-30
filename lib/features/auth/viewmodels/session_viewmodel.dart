@@ -23,18 +23,20 @@ class SessionViewModel extends ChangeNotifier {
   final Future<void> Function()? _limparDadosLocais;
 
   StreamSubscription<String?>? _subscription;
+  StreamSubscription<void>? _recuperacaoSub;
   SessionStatus _status = SessionStatus.carregando;
   Perfil? _perfil;
   String? _erro;
   String? _aviso;
-  bool _recuperandoSenha = false;
+  bool _precisaNovaSenha = false;
   bool _disposed = false;
 
   SessionStatus get status => _status;
   Perfil? get perfil => _perfil;
   String? get erro => _erro;
   bool get isAuthenticated => _status == SessionStatus.logado && _perfil != null;
-  bool get recuperandoSenha => _recuperandoSenha;
+  /// O usuário entrou pelo link de recuperação e precisa definir a senha.
+  bool get precisaNovaSenha => _precisaNovaSenha;
 
   /// Mensagem para exibir na tela de login (ex.: acesso desativado).
   String? consumirAviso() {
@@ -47,6 +49,10 @@ class SessionViewModel extends ChangeNotifier {
 
   void start() {
     _subscription ??= _auth.usuarioMudou.listen(_onUsuario);
+    _recuperacaoSub ??= _auth.recuperacaoDeSenha.listen((_) {
+      _precisaNovaSenha = true;
+      if (!_disposed) notifyListeners();
+    });
     if (_auth.usuarioAtualId == null && _status == SessionStatus.carregando) {
       // Sem sessão salva: o stream pode demorar a emitir.
       _setStatus(SessionStatus.deslogado);
@@ -103,11 +109,9 @@ class SessionViewModel extends ChangeNotifier {
     _setStatus(SessionStatus.erro);
   }
 
-  void iniciarRecuperacaoSenha() => _recuperandoSenha = true;
-
-  void concluirRecuperacaoSenha() {
-    _recuperandoSenha = false;
-    notifyListeners();
+  void novaSenhaDefinida() {
+    _precisaNovaSenha = false;
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> sair() async {
@@ -119,6 +123,7 @@ class SessionViewModel extends ChangeNotifier {
       // Mesmo sem conexão, a sessão local é encerrada.
     } finally {
       _perfil = null;
+      _precisaNovaSenha = false;
       _setStatus(SessionStatus.deslogado);
     }
   }
@@ -132,6 +137,7 @@ class SessionViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _subscription?.cancel();
+    _recuperacaoSub?.cancel();
     super.dispose();
   }
 }

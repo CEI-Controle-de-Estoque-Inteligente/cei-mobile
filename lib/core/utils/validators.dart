@@ -92,15 +92,6 @@ abstract final class Validators {
     return null;
   }
 
-  static String? otpCode(String? value) {
-    final empty = notEmpty(value, message: 'Informe o código recebido');
-    if (empty != null) return empty;
-    if (!RegExp(r'^\d{6,8}$').hasMatch(value!.trim())) {
-      return 'O código tem de 6 a 8 números';
-    }
-    return null;
-  }
-
   /// Inteiro >= [min].
   static String? integer(String? value, {int min = 0, String field = 'Quantidade'}) {
     final empty = notEmpty(value, message: 'Campo obrigatório');
