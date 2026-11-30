@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String cadastro = '/cadastro';
   static const String recuperarSenha = '/recuperar-senha';
+  static const String novaSenha = '/nova-senha';
 
   // Abas (shell com navegação inferior)
   static const String inicio = '/inicio';

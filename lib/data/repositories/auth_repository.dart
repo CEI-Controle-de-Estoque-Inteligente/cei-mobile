@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/config/env.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/errors/error_mapper.dart';
@@ -42,13 +45,14 @@ abstract interface class AuthRepository {
 
   Future<String?> nomeEmpresaPorCodigo(String codigo);
 
-  Future<void> enviarCodigoRecuperacao(String email);
+  /// Emite quando o usuário abre o link de recuperação de senha do e-mail.
+  Stream<void> get recuperacaoDeSenha;
 
-  Future<void> redefinirSenha({
-    required String email,
-    required String codigo,
-    required String novaSenha,
-  });
+  /// Envia o e-mail com o link para criar uma nova senha.
+  Future<void> enviarLinkRecuperacao(String email);
+
+  /// Define a nova senha depois de abrir o link de recuperação.
+  Future<void> definirNovaSenha(String novaSenha);
 
   Future<void> alterarSenha({required String senhaAtual, required String novaSenha});
 
@@ -123,19 +127,25 @@ class SupabaseAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<void> enviarCodigoRecuperacao(String email) => _guard(() async {
-    await _auth.resetPasswordForEmail(email.trim()).timeout(_timeout);
+  Stream<void> get recuperacaoDeSenha => _auth.onAuthStateChange
+      .where((state) => state.event == AuthChangeEvent.passwordRecovery)
+      .map((_) {});
+
+  /// Na web, o link volta para o mesmo endereço aberto no navegador; no
+  /// celular, abre o app pelo deep link. O link vale no mesmo aparelho em
+  /// que foi pedido (fluxo PKCE do Supabase).
+  static String get _redirectRecuperacao =>
+      kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : Env.deepLinkAuth;
+
+  @override
+  Future<void> enviarLinkRecuperacao(String email) => _guard(() async {
+    await _auth
+        .resetPasswordForEmail(email.trim(), redirectTo: _redirectRecuperacao)
+        .timeout(_timeout);
   });
 
   @override
-  Future<void> redefinirSenha({
-    required String email,
-    required String codigo,
-    required String novaSenha,
-  }) => _guard(() async {
-    await _auth
-        .verifyOTP(email: email.trim(), token: codigo.trim(), type: OtpType.recovery)
-        .timeout(_timeout);
+  Future<void> definirNovaSenha(String novaSenha) => _guard(() async {
     await _auth.updateUser(UserAttributes(password: novaSenha)).timeout(_timeout);
   });
 

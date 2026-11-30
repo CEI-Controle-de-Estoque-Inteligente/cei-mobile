@@ -7,6 +7,7 @@ import '../../features/assistente/views/assistente_view.dart';
 import '../../features/auth/viewmodels/session_viewmodel.dart';
 import '../../features/auth/views/cadastro_view.dart';
 import '../../features/auth/views/login_view.dart';
+import '../../features/auth/views/nova_senha_view.dart';
 import '../../features/auth/views/recuperar_senha_view.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/equipe/views/equipe_view.dart';
@@ -43,6 +44,7 @@ GoRouter createAppRouter(SessionViewModel session) {
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginView()),
       GoRoute(path: AppRoutes.cadastro, builder: (_, _) => const CadastroView()),
       GoRoute(path: AppRoutes.recuperarSenha, builder: (_, _) => const RecuperarSenhaView()),
+      GoRoute(path: AppRoutes.novaSenha, builder: (_, _) => const NovaSenhaView()),
 
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
@@ -121,7 +123,10 @@ String? _redirect(SessionViewModel session, String location) {
       if (location == AppRoutes.splash || !publica) return AppRoutes.login;
       return null;
     case SessionStatus.logado:
-      if (session.recuperandoSenha) return null;
+      if (session.precisaNovaSenha) {
+        return location == AppRoutes.novaSenha ? null : AppRoutes.novaSenha;
+      }
+      if (location == AppRoutes.novaSenha) return AppRoutes.inicio;
       if (publica) return AppRoutes.inicio;
       final modulo = AppRoutes.moduloDe(location);
       if (modulo != null && !session.pode(modulo)) return AppRoutes.semPermissao;

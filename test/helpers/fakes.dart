@@ -83,11 +83,18 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<String?> nomeEmpresaPorCodigo(String codigo) async => codigo == 'ABC123' ? 'Mercado Teste' : null;
 
-  @override
-  Future<void> enviarCodigoRecuperacao(String email) async {}
+  final StreamController<void> recuperacao = StreamController<void>.broadcast();
+  String? ultimoEmailRecuperacao;
+  String? ultimaNovaSenha;
 
   @override
-  Future<void> redefinirSenha({required String email, required String codigo, required String novaSenha}) async {}
+  Stream<void> get recuperacaoDeSenha => recuperacao.stream;
+
+  @override
+  Future<void> enviarLinkRecuperacao(String email) async => ultimoEmailRecuperacao = email;
+
+  @override
+  Future<void> definirNovaSenha(String novaSenha) async => ultimaNovaSenha = novaSenha;
 
   @override
   Future<void> alterarSenha({required String senhaAtual, required String novaSenha}) async {}

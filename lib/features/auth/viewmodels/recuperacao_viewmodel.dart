@@ -2,63 +2,82 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../data/repositories/auth_repository.dart';
-import 'session_viewmodel.dart';
 
-enum EtapaRecuperacao { email, codigo }
-
-/// Recuperação de senha por código enviado ao e-mail (sem deep links).
+/// Pede o e-mail de recuperação de senha (link enviado pelo Supabase).
 class RecuperacaoViewModel extends ChangeNotifier {
-  RecuperacaoViewModel(this._auth, this._session);
+  RecuperacaoViewModel(this._auth);
 
   final AuthRepository _auth;
-  final SessionViewModel _session;
 
-  EtapaRecuperacao _etapa = EtapaRecuperacao.email;
   bool _carregando = false;
   String? _erro;
-  String _email = '';
+  String? _emailEnviado;
   bool _disposed = false;
 
-  EtapaRecuperacao get etapa => _etapa;
   bool get carregando => _carregando;
   String? get erro => _erro;
-  String get email => _email;
 
-  Future<bool> enviarCodigo(String email) async {
-    return _executar(() async {
-      await _auth.enviarCodigoRecuperacao(email);
-      _email = email.trim();
-      _etapa = EtapaRecuperacao.codigo;
-    });
-  }
+  /// Preenchido depois que o e-mail foi enviado.
+  String? get emailEnviado => _emailEnviado;
 
-  Future<bool> redefinir({required String codigo, required String novaSenha}) async {
-    _session.iniciarRecuperacaoSenha();
-    final ok = await _executar(
-      () => _auth.redefinirSenha(email: _email, codigo: codigo, novaSenha: novaSenha),
-    );
-    _session.concluirRecuperacaoSenha();
-    return ok;
-  }
-
-  void voltarParaEmail() {
-    _etapa = EtapaRecuperacao.email;
-    _erro = null;
-    _notify();
-  }
-
-  Future<bool> _executar(Future<void> Function() acao) async {
+  Future<bool> enviar(String email) async {
     _carregando = true;
     _erro = null;
     _notify();
     try {
-      await acao();
+      await _auth.enviarLinkRecuperacao(email);
+      _emailEnviado = email.trim();
       return true;
     } on AppException catch (e) {
       _erro = e.message;
       return false;
     } finally {
       _carregando = false;
+      _notify();
+    }
+  }
+
+  void usarOutroEmail() {
+    _emailEnviado = null;
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
+/// Define a nova senha depois que o usuário abre o link do e-mail.
+class NovaSenhaViewModel extends ChangeNotifier {
+  NovaSenhaViewModel(this._auth);
+
+  final AuthRepository _auth;
+
+  bool _salvando = false;
+  String? _erro;
+  bool _disposed = false;
+
+  bool get salvando => _salvando;
+  String? get erro => _erro;
+
+  Future<bool> salvar(String novaSenha) async {
+    _salvando = true;
+    _erro = null;
+    _notify();
+    try {
+      await _auth.definirNovaSenha(novaSenha);
+      return true;
+    } on AppException catch (e) {
+      _erro = e.message;
+      return false;
+    } finally {
+      _salvando = false;
       _notify();
     }
   }

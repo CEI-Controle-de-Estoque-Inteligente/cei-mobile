@@ -66,6 +66,31 @@ void main() {
       session.dispose();
     });
 
+    test('link de recuperação leva para a tela de nova senha até a senha ser definida', () async {
+      final repo = FakeAuthRepository(perfil: perfilFake());
+      final session = SessionViewModel(repo, prefs)..start();
+
+      repo.recuperacao.add(null);
+      await pumpEventQueue();
+      expect(session.precisaNovaSenha, isTrue);
+
+      session.novaSenhaDefinida();
+      expect(session.precisaNovaSenha, isFalse);
+      session.dispose();
+    });
+
+    test('sair da conta cancela a recuperação pendente', () async {
+      final repo = FakeAuthRepository(perfil: perfilFake());
+      final session = SessionViewModel(repo, prefs)..start();
+      repo.recuperacao.add(null);
+      await pumpEventQueue();
+
+      await session.sair();
+
+      expect(session.precisaNovaSenha, isFalse);
+      session.dispose();
+    });
+
     test('logout limpa os dados locais e o cache do perfil', () async {
       var limpou = false;
       final repo = FakeAuthRepository(perfil: perfilFake());
