@@ -81,7 +81,7 @@ class _MovimentacaoFormState extends State<_MovimentacaoForm> {
     return UnsavedChangesGuard(
       hasChanges: _dirty && !vm.salvando,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Movimentar estoque')),
+        appBar: AppBar(title: const Text('Adicionar estoque / dar baixa')),
         body: ResponsiveBody(
           child: Form(
             key: _formKey,
@@ -97,9 +97,16 @@ class _MovimentacaoFormState extends State<_MovimentacaoForm> {
                 SegmentedButton<TipoMovimentacao>(
                   showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(value: TipoMovimentacao.entrada, label: Text('Entrada')),
-                    ButtonSegment(value: TipoMovimentacao.saida, label: Text('Saída')),
-                    ButtonSegment(value: TipoMovimentacao.ajuste, label: Text('Ajuste')),
+                    ButtonSegment(
+                      value: TipoMovimentacao.entrada,
+                      icon: Icon(Icons.add_box_outlined),
+                      label: Text('Adicionar estoque'),
+                    ),
+                    ButtonSegment(
+                      value: TipoMovimentacao.saida,
+                      icon: Icon(Icons.remove_circle_outline),
+                      label: Text('Baixa por perda'),
+                    ),
                   ],
                   selected: {vm.tipo},
                   onSelectionChanged: (s) {
@@ -110,9 +117,8 @@ class _MovimentacaoFormState extends State<_MovimentacaoForm> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   switch (vm.tipo) {
-                    TipoMovimentacao.entrada => 'Compra ou reposição: soma ao estoque.',
-                    TipoMovimentacao.saida => 'Perda, avaria, uso interno ou devolução ao fornecedor.',
-                    _ => 'Contagem de inventário: informe o saldo real encontrado.',
+                    TipoMovimentacao.saida => 'Produto vencido, avariado ou perdido: tira do estoque.',
+                    _ => 'Compra ou reposição: soma ao estoque.',
                   },
                   style: textTheme.bodySmall,
                 ),
@@ -130,7 +136,7 @@ class _MovimentacaoFormState extends State<_MovimentacaoForm> {
                 CeiTextField(
                   controller: _observacao,
                   label: 'Observação (opcional)',
-                  hint: 'Ex.: NF 1234, produto avariado',
+                  hint: 'Ex.: NF 1234, produto vencido',
                   prefixIcon: Icons.notes,
                   maxLines: 2,
                 ),

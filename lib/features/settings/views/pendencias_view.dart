@@ -38,7 +38,7 @@ class PendenciasView extends StatelessWidget {
           ? const EmptyView(
               icon: Icons.cloud_done_outlined,
               title: 'Tudo sincronizado',
-              message: 'Vendas e movimentações feitas sem internet aparecem aqui até serem enviadas.',
+              message: 'Movimentações feitas sem internet aparecem aqui até serem enviadas.',
             )
           : ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.md),

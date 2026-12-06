@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/perfil.dart';
 import '../../../data/models/venda.dart';
 import '../../../data/repositories/venda_repository.dart';
-import '../../../shared/widgets/cei_button.dart';
 import '../../../shared/widgets/kpi_card.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../../../shared/widgets/state_views.dart';
@@ -34,12 +31,6 @@ class VendasView extends StatelessWidget {
 
 class _VendasBody extends StatelessWidget {
   const _VendasBody();
-
-  Future<void> _novaVenda(BuildContext context) async {
-    final vm = context.read<VendasViewModel>();
-    final registrou = await context.push<bool>(AppRoutes.vendaNova);
-    if (registrou ?? false) vm.vendaRegistrada();
-  }
 
   Future<void> _escolherPeriodo(BuildContext context, VendasViewModel vm) async {
     final hoje = DateTime.now();
@@ -67,7 +58,7 @@ class _VendasBody extends StatelessWidget {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CeiButton(label: 'Registrar nova venda', icon: Icons.add_shopping_cart, onPressed: () => _novaVenda(context)),
+        const _AvisoSomenteConsulta(),
         const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.sm,
@@ -195,6 +186,27 @@ class _VendaTile extends StatelessWidget {
         trailing: Text(
           Formatters.currency(venda.total),
           style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+/// O CEI Mobile é uma extensão do CEI SaaS: as vendas são registradas no
+/// sistema principal e aqui o usuário só acompanha os resultados.
+class _AvisoSomenteConsulta extends StatelessWidget {
+  const _AvisoSomenteConsulta();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      color: scheme.secondaryContainer,
+      child: ListTile(
+        leading: Icon(Icons.info_outline, color: scheme.onSecondaryContainer),
+        title: Text(
+          'As vendas são registradas no CEI SaaS. Aqui você acompanha os resultados.',
+          style: TextStyle(color: scheme.onSecondaryContainer),
         ),
       ),
     );

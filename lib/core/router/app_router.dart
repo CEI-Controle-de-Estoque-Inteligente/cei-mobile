@@ -26,7 +26,6 @@ import '../../features/settings/views/descontos_view.dart';
 import '../../features/settings/views/pendencias_view.dart';
 import '../../features/settings/views/settings_view.dart';
 import '../../features/splash/views/splash_view.dart';
-import '../../features/vendas/views/nova_venda_view.dart';
 import '../../features/vendas/views/vendas_view.dart';
 import 'app_routes.dart';
 
@@ -92,11 +91,6 @@ GoRouter createAppRouter(SessionViewModel session) {
         ],
       ),
       GoRoute(path: AppRoutes.scanner, builder: (_, _) => const ScannerView()),
-      GoRoute(
-        path: AppRoutes.vendaNova,
-        builder: (_, state) =>
-            NovaVendaView(produtoInicial: state.extra is Produto ? state.extra! as Produto : null),
-      ),
       GoRoute(
         path: '/equipe/:id',
         redirect: (_, state) => state.extra is Perfil ? null : AppRoutes.equipe,

@@ -20,7 +20,6 @@ abstract final class AppRoutes {
   static const String produtoNovo = '/estoque/novo';
   static const String alertas = '/estoque/alertas';
   static const String scanner = '/scanner';
-  static const String vendaNova = '/vendas/nova';
   static const String assistente = '/assistente';
   static const String configuracoes = '/configuracoes';
   static const String alterarSenha = '/perfil/senha';
