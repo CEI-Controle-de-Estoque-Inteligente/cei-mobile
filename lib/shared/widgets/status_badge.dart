@@ -21,7 +21,7 @@ class StatusBadge extends StatelessWidget {
     final cores = Theme.of(context).extension<StockStatusColors>()!;
     final color = switch (status) {
       StatusFuncionario.ativo => cores.ok,
-      StatusFuncionario.ferias => cores.low,
+      StatusFuncionario.ferias => cores.attention,
       StatusFuncionario.afastado => cores.critical,
     };
     return StatusBadge(label: status.label, color: color);
@@ -31,7 +31,7 @@ class StatusBadge extends StatelessWidget {
     final cores = Theme.of(context).extension<StockStatusColors>()!;
     return switch (status) {
       StockStatus.ok => cores.ok,
-      StockStatus.atencao => cores.low,
+      StockStatus.atencao => cores.attention,
       StockStatus.baixo => cores.low,
       StockStatus.critico => cores.critical,
     };
@@ -63,7 +63,9 @@ class StatusBadge extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : color,
+                  // No tema claro o texto usa um tom mais escuro da cor, para
+                  // ler bem mesmo no amarelo de "Atenção".
+                  color: isDark ? Colors.white : Color.lerp(color, Colors.black, 0.35),
                 ),
               ),
             ),
