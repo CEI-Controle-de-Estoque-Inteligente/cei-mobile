@@ -23,9 +23,15 @@ void main() {
   testWidgets('logo mantém o tamanho normal quando há espaço', (tester) async {
     await tester.pumpWidget(_emCaixa(600, size: 72));
     expect(tester.takeException(), isNull);
-    final quadrado = tester.getSize(
-      find.descendant(of: find.byType(CeiLogo), matching: find.byType(Container)).first,
-    );
-    expect(quadrado, const Size.square(72));
+    final etiqueta = tester.getSize(find.byType(EtiquetaCei));
+    expect(etiqueta, const Size(72 * CeiLogo.proporcao, 72));
+  });
+
+  testWidgets('logo usa a etiqueta amarela do CEI SaaS e é anunciado por leitores de tela', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_emCaixa(600, size: 72));
+    expect(find.byType(EtiquetaCei), findsOneWidget);
+    expect(find.bySemanticsLabel('Logotipo CEI - Controle de Estoque Inteligente'), findsOneWidget);
+    semantics.dispose();
   });
 }
