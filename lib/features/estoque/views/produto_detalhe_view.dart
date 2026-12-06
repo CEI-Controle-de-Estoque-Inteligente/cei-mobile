@@ -222,21 +222,10 @@ class _DetalheBody extends StatelessWidget {
                   ],
                   if (perfil?.pode(Modulo.estoqueEditar) ?? false)
                     CeiButton(
-                      label: 'Registrar entrada / saída',
+                      label: 'Adicionar estoque / dar baixa',
                       icon: Icons.swap_vert,
                       onPressed: () => _movimentar(context, produto),
                     ),
-                  if (perfil?.pode(Modulo.vendas) ?? false) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    CeiButton(
-                      label: 'Vender este produto',
-                      icon: Icons.add_shopping_cart,
-                      variant: CeiButtonVariant.secondary,
-                      onPressed: produto.quantidade == 0
-                          ? null
-                          : () => context.push(AppRoutes.vendaNova, extra: produto),
-                    ),
-                  ],
                   const SectionHeader(title: 'Histórico de movimentações'),
                 ],
               ),

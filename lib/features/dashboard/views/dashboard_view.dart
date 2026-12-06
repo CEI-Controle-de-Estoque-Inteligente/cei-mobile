@@ -247,9 +247,9 @@ class _Atalhos extends StatelessWidget {
       children: [
         if (perfil.pode(Modulo.vendas))
           ActionChip(
-            avatar: const Icon(Icons.add_shopping_cart),
-            label: const Text('Nova venda'),
-            onPressed: () => context.push(AppRoutes.vendaNova),
+            avatar: const Icon(Icons.point_of_sale_outlined),
+            label: const Text('Ver vendas'),
+            onPressed: () => context.go(AppRoutes.vendas),
           ),
         if (perfil.pode(Modulo.estoqueEditar))
           ActionChip(

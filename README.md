@@ -8,21 +8,27 @@
 
 ## Descrição e escopo
 
-O CEI é uma plataforma de gestão de estoque para **micro e pequenas empresas** que ainda controlam produtos em cadernos ou planilhas. O app leva para o celular os fluxos do dia a dia do balcão e do depósito:
+O CEI é uma plataforma de gestão de estoque para **micro e pequenas empresas** que ainda controlam produtos em cadernos ou planilhas. O produto principal do PI é o **CEI SaaS** (painel web), onde as vendas são registradas.
+
+O **CEI Mobile é uma extensão do CEI SaaS**: um app de bolso para **acompanhar as vendas, as validades e a quantidade em estoque**. Por decisão da equipe, o app **não registra vendas**; no estoque, ele permite **adicionar estoque** (compra/reposição) e **dar baixa por perda** (produto vencido, avariado ou perdido).
+
+> **Integração:** hoje o CEI SaaS e o CEI Mobile usam bancos separados. Por isso, as vendas que aparecem no app vêm dos **dados de demonstração** (Configurações → Carregar dados de demonstração). Ligar o app ao banco do SaaS é o próximo passo.
+
+O app oferece:
 
 - **Dashboard** com faturamento do dia (e variação em relação a ontem), itens em estoque, itens críticos, alertas de validade e **recomendações automáticas** (repor, aplicar desconto, aumentar pedido);
 - **Estoque** com busca em tempo real, filtros, barra visual de nível (verde/amarelo/vermelho), badges OK / Atenção / Baixo / Crítico, **alertas de validade (30, 15 e 5 dias)** e **sugestão automática de desconto** para itens com menos de 7 dias;
-- **Tabela de descontos e promoções**: o gerente define quanto sugerir de desconto em cada faixa de dias até o vencimento e aplica a promoção no produto; as vendas passam a usar o preço promocional;
-- **Entradas, saídas e ajustes** de estoque com histórico completo por produto;
+- **Tabela de descontos e promoções**: o gerente define quanto sugerir de desconto em cada faixa de dias até o vencimento e aplica a promoção no produto (preço promocional para o ponto de venda);
+- **Adicionar estoque e baixa por perda**, com histórico completo de movimentações por produto;
 - **Leitura de código de barras** pela câmera, com preenchimento automático via **Open Food Facts**;
-- **Minhas Vendas**: registro de vendas, histórico pessoal, **ticket médio** e filtro por período;
+- **Vendas (somente consulta)**: total, número de transações, **ticket médio**, histórico e filtro por período. As vendas são registradas no CEI SaaS;
 - **Equipe e turnos** (gerente): cargos, turnos, situação (Ativo/Férias/Afastado) e bloqueio de acesso;
 - **Assistente CEI**: chat que responde "O que está faltando?", "O que vence essa semana?", "Sugerir desconto", "Resumo de vendas", "O que devo comprar?" com os **dados reais** da empresa;
-- **Funcionamento offline**: consulta do estoque salvo no aparelho e fila de vendas/movimentações enviadas automaticamente quando a internet volta.
+- **Funcionamento offline**: consulta do estoque salvo no aparelho e fila de movimentações enviadas automaticamente quando a internet volta.
 
 ### Perfis de usuário (RBAC)
 
-| Perfil | Dashboard | Estoque (consulta) | Cadastro / movimentação | Excluir produto | Vendas | Vendas de todos | Equipe |
+| Perfil | Dashboard | Estoque (consulta) | Cadastro / adicionar estoque / baixa | Excluir produto | Vendas (consulta) | Vendas de todos | Equipe |
 |---|---|---|---|---|---|---|---|
 | Gerente | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Vendedor | ✅ | ✅ | — | — | ✅ (próprias) | — | — |
@@ -97,7 +103,7 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 
 1. Toda leitura vai ao Supabase e **atualiza o cache local** (sqflite).
 2. Sem conexão, as listas usam o cache e a tela avisa ("Exibindo dados salvos no aparelho").
-3. Vendas e movimentações feitas offline entram na tabela `operacoes_pendentes` com um **UUID gerado no app**.
+3. Movimentações de estoque feitas offline entram na tabela `operacoes_pendentes` com um **UUID gerado no app**.
 4. Quando a conexão volta, o `SyncService` envia a fila. As funções SQL ignoram IDs já processados (**idempotência**: reenviar não duplica).
 5. **Conflitos:** o servidor é a fonte da verdade. Se outro aparelho vendeu antes e o estoque acabou, a operação é rejeitada e fica marcada com o motivo para o usuário revisar ou descartar.
 6. O perfil do usuário fica em cache para o app abrir sem internet. No logout, o banco local é apagado (LGPD).
@@ -123,21 +129,20 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 | 6 | Estoque (busca, filtros, paginação) | Todos |
 | 7 | Detalhe do produto + histórico | Todos |
 | 8 | Cadastro/edição de produto | Gerente, Estoquista |
-| 9 | Movimentação (entrada/saída/ajuste) | Gerente, Estoquista |
+| 9 | Adicionar estoque / baixa por perda | Gerente, Estoquista |
 | 10 | Alertas de validade | Todos |
 | 11 | Leitor de código de barras | Todos |
-| 12 | Minhas Vendas | Gerente, Vendedor, Caixa |
-| 13 | Nova venda | Gerente, Vendedor, Caixa |
-| 14 | Equipe e turnos | Gerente |
-| 15 | Editar funcionário | Gerente |
-| 16 | Assistente CEI | Todos |
-| 17 | Meu perfil | Todos |
-| 18 | Alterar senha | Todos |
-| 19 | Configurações | Todos |
-| 20 | Operações pendentes (offline) | Todos |
-| 21 | Acesso negado | Todos |
-| 22 | Criar nova senha (aberta pelo link do e-mail) | Todos |
-| 23 | Tabela de descontos | Gerente |
+| 12 | Vendas (somente consulta) | Gerente, Vendedor, Caixa |
+| 13 | Equipe e turnos | Gerente |
+| 14 | Editar funcionário | Gerente |
+| 15 | Assistente CEI | Todos |
+| 16 | Meu perfil | Todos |
+| 17 | Alterar senha | Todos |
+| 18 | Configurações | Todos |
+| 19 | Operações pendentes (offline) | Todos |
+| 20 | Acesso negado | Todos |
+| 21 | Criar nova senha (aberta pelo link do e-mail) | Todos |
+| 22 | Tabela de descontos | Gerente |
 
 ## Matriz de Requisitos
 
@@ -150,7 +155,7 @@ supabase/schema.sql           # tabelas, RLS, triggers e RPCs
 | C1.5 | Acessibilidade | ✅ | `Semantics`, `tooltip` em ícones, alvos ≥ 48 dp, teste com fonte 1.3x |
 | C1.6 | Feedback consistente | ✅ | `AppFeedback`, `state_views.dart`, `ErrorMapper` |
 | C1.7 | Experiência refinada | 🟡 | Hero, AnimatedSwitcher, pull-to-refresh |
-| C2.1 | ≥ 10 telas | ✅ (23) | Mapa de telas |
+| C2.1 | ≥ 10 telas | ✅ (22) | Mapa de telas |
 | C2.2 | Rotas centralizadas + retorno de resultado | ✅ | `core/router/`, `context.push<Produto>()` |
 | C2.3 | Parâmetros tipados | ✅ | `extra: Produto` / `extra: Perfil` |
 | C2.4 | Autenticação completa (cadastro, login, recuperação por link, sessão, logout) | ✅ | `data/repositories/auth_repository.dart`, `features/auth/` |

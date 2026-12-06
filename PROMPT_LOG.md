@@ -68,6 +68,15 @@ Todo código gerado é revisado por um integrante antes do commit.
   - O APK é gerado no GitHub Actions porque o notebook da equipe não permite o Modo de desenvolvedor do Windows.
   - Commit: [86f3c18](https://github.com/CEI-Controle-de-Estoque-Inteligente/cei-mobile/commit/86f3c18).
 
+### #06 — 06/12/2026 — João Vitor da Silva — Claude
+
+- **Objetivo:** reposicionar o app como extensão do CEI SaaS, decisão tomada em grupo (sugestão de João Volkmann): foco em acompanhar vendas, validades e quantidade em estoque.
+- **Prompt:** "Como o nosso projeto principal é o CEI SaaS, a ideia desse mobile seria ser uma extensão [...] remover a opção vender produtos, o máximo ideal seria deixar a opção de adicionar estoque."
+- **Resultado:** Aceito com ajustes. A IA perguntou o que fazer com a aba Vendas, com a saída de estoque e com as promoções; a equipe decidiu manter Vendas só para consulta, manter a baixa por perda (produto vencido/avariado) e manter as promoções.
+- **Observações críticas:**
+  - Removidos a tela Nova venda, o botão "Vender este produto", o atalho do dashboard e a rota `/vendas/nova`. O ajuste de inventário saiu da tela de movimentação.
+  - Como os bancos do SaaS e do mobile ainda são separados, as vendas exibidas no app vêm dos dados de demonstração; a integração fica registrada como próximo passo no README.
+
 ## Refatorações Manuais Críticas
 
 ### Refatoração 1 — notifyListeners após dispose no login

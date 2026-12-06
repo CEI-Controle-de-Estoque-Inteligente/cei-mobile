@@ -40,7 +40,7 @@ void main() {
       expect(AppRoutes.moduloDe(AppRoutes.produtoNovo), Modulo.estoqueEditar);
       expect(AppRoutes.moduloDe(AppRoutes.produtoMovimentar('x')), Modulo.estoqueEditar);
       expect(AppRoutes.moduloDe(AppRoutes.produto('x')), Modulo.estoque);
-      expect(AppRoutes.moduloDe(AppRoutes.vendaNova), Modulo.vendas);
+      expect(AppRoutes.moduloDe(AppRoutes.vendas), Modulo.vendas);
       expect(AppRoutes.moduloDe(AppRoutes.perfil), isNull);
     });
   });
