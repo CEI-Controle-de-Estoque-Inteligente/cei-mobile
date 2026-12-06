@@ -109,15 +109,15 @@ class _EtiquetaPainter extends CustomPainter {
       ..arcToPoint(Offset(raio, 0), radius: Radius.circular(raio))
       ..close();
 
-    final furo = Path()
+    // Furo vazado com preenchimento par-ímpar (funciona igual no Android,
+    // iOS e web; o Path.combine não aparecia na versão web).
+    final etiqueta = corpo
       ..addOval(
         Rect.fromCircle(center: Offset(w - h * 0.44, h / 2), radius: h * 0.09),
-      );
+      )
+      ..fillType = PathFillType.evenOdd;
 
-    canvas.drawPath(
-      Path.combine(PathOperation.difference, corpo, furo),
-      Paint()..color = AppColors.accent,
-    );
+    canvas.drawPath(etiqueta, Paint()..color = AppColors.accent);
   }
 
   @override
