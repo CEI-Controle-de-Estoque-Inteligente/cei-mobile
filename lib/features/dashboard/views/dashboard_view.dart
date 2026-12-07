@@ -195,7 +195,7 @@ class _DashboardBody extends StatelessWidget {
               child: SectionHeader(
                 title: 'Alertas de validade',
                 actionLabel: 'Ver todos',
-                onAction: () => context.push(AppRoutes.alertas),
+                onAction: () => _abrirEAtualizar(context, AppRoutes.alertas),
               ),
             ),
           ),
@@ -222,7 +222,7 @@ class _DashboardBody extends StatelessWidget {
                   return ProdutoCard(
                     key: ValueKey(p.id),
                     produto: p,
-                    onTap: () => context.push(AppRoutes.produto(p.id), extra: p),
+                    onTap: () => _abrirEAtualizar(context, AppRoutes.produto(p.id), extra: p),
                   );
                 },
               ),
@@ -293,8 +293,16 @@ class _RecomendacaoTile extends StatelessWidget {
         trailing: recomendacao.produtoId == null ? null : const Icon(Icons.chevron_right),
         onTap: recomendacao.produtoId == null
             ? null
-            : () => context.push(AppRoutes.produto(recomendacao.produtoId!)),
+            : () => _abrirEAtualizar(context, AppRoutes.produto(recomendacao.produtoId!)),
       ),
     );
   }
+}
+
+/// Abre uma tela a partir do painel e, ao voltar, atualiza os indicadores:
+/// o produto pode ter sido editado (validade, estoque) ou excluído.
+Future<void> _abrirEAtualizar(BuildContext context, String rota, {Object? extra}) async {
+  final vm = context.read<DashboardViewModel>();
+  await context.push<Object?>(rota, extra: extra);
+  await vm.carregar();
 }

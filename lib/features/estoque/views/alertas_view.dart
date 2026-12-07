@@ -44,6 +44,14 @@ class AlertasView extends StatelessWidget {
 class _AlertasBody extends StatelessWidget {
   const _AlertasBody();
 
+  /// Ao voltar do produto, recarrega a lista: uma validade editada pode mudar
+  /// o aviso ("Vencido" → "Vence em 15d") ou tirar o item dos alertas.
+  Future<void> _abrir(BuildContext context, Produto produto) async {
+    final vm = context.read<AlertasViewModel>();
+    final resultado = await context.push<Object?>(AppRoutes.produto(produto.id), extra: produto);
+    if (resultado != null) await vm.recarregar();
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AlertasViewModel>();
@@ -80,7 +88,7 @@ class _AlertasBody extends StatelessWidget {
         ),
         itemBuilder: (context, produto) => ProdutoCard(
           produto: produto,
-          onTap: () => context.push(AppRoutes.produto(produto.id), extra: produto),
+          onTap: () => _abrir(context, produto),
         ),
       );
     }
