@@ -144,6 +144,11 @@ class SupabaseProdutoDataSource {
     return result;
   }
 
+  Future<int> atualizarDemo() async {
+    final result = await _client.rpc<int>('atualizar_demo').timeout(_timeout);
+    return result;
+  }
+
   /// Remove caracteres que quebrariam a sintaxe do filtro `or` do PostgREST.
   static String _sanitizar(String texto) =>
       texto.trim().replaceAll(RegExp(r'[,()%*\\]'), ' ').replaceAll(RegExp(r'\s+'), ' ');

@@ -40,6 +40,23 @@ class SettingsView extends StatelessWidget {
     }
   }
 
+  Future<void> _atualizarDemo(BuildContext context) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Atualizar dados de demonstração?',
+      message: 'As validades dos produtos de exemplo voltam a contar a partir de hoje e '
+          'entram vendas de exemplo nos dias sem venda. As quantidades não mudam.',
+      confirmLabel: 'Atualizar',
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      final total = await context.read<ProdutoRepository>().atualizarDemo();
+      if (context.mounted) AppFeedback.success(context, '$total produtos de demonstração atualizados.');
+    } on AppException catch (e) {
+      if (context.mounted) AppFeedback.error(context, e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final perfil = context.select<SessionViewModel, Perfil?>((s) => s.perfil);
@@ -101,6 +118,12 @@ class SettingsView extends StatelessWidget {
                     title: const Text('Carregar dados de demonstração'),
                     subtitle: const Text('Produtos e vendas de exemplo para testar o app'),
                     onTap: () => _popularDemo(context),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.update),
+                    title: const Text('Atualizar dados de demonstração'),
+                    subtitle: const Text('Traz validades e vendas de exemplo para os dias de hoje'),
+                    onTap: () => _atualizarDemo(context),
                   ),
                 ],
               ),

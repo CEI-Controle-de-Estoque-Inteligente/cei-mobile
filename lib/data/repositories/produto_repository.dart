@@ -45,6 +45,9 @@ abstract interface class ProdutoRepository {
   Future<Produto> aplicarPromocao(Produto produto, int percentual);
 
   Future<int> popularDemo();
+
+  /// Traz os dados de demonstração até hoje (validades e vendas de exemplo).
+  Future<int> atualizarDemo();
 }
 
 /// Estratégia offline-first (C4.4):
@@ -258,6 +261,15 @@ class ProdutoRepositoryImpl implements ProdutoRepository {
   Future<int> popularDemo() async {
     try {
       return await _remote.popularDemo();
+    } catch (e) {
+      throw ErrorMapper.map(e);
+    }
+  }
+
+  @override
+  Future<int> atualizarDemo() async {
+    try {
+      return await _remote.atualizarDemo();
     } catch (e) {
       throw ErrorMapper.map(e);
     }

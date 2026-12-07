@@ -236,6 +236,8 @@ flutter build apk --release --dart-define-from-file=.env
 
 Para popular a empresa com produtos de exemplo: entre como gerente → Configurações → **Carregar dados de demonstração** (seed documentado em `supabase/schema.sql`, função `popular_demo`).
 
+Com o tempo, os produtos de exemplo vencem. Para trazê-los até hoje: Configurações → **Atualizar dados de demonstração** (função `atualizar_demo`, em `supabase/migrations/003_atualizar_demo.sql`). As validades voltam a contar a partir de hoje e entram vendas de exemplo nos dias sem venda; as quantidades não mudam. Antes do primeiro uso, rode esse arquivo uma vez no SQL Editor do Supabase.
+
 ## Telas (Claro / Escuro)
 
 <img width="1364" height="944" alt="Tela do CEI Mobile" src="https://github.com/user-attachments/assets/a2af289b-942c-40da-86b7-9d7cf8c37ddc" />
